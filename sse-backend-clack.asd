@@ -1,7 +1,7 @@
 (defsystem "sse-backend-clack"
   :version "0.1.1"
   :description "Clack/http-server-protocol emit backend for sse-protocol"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("sse-protocol" "http-server-protocol" "trivial-gray-streams")
   :properties (:cl-repo (:ci (:with ("dissect"))))
