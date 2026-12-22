@@ -180,9 +180,7 @@
                    (force-output stream)
                    (let ((ka (sse-protocol:make-sse-keepalive
                               stream :interval 0.01 :start nil)))
-                     (setf (sse-protocol::sse-keepalive-last-activity ka)
-                           (- (get-internal-real-time)
-                              (* 2 internal-time-units-per-second)))
+                     (sleep 0.03)
                      (sse-protocol:maybe-write-sse-keepalive ka))))
                :path "/sse")))
     (http-server-protocol:with-server (s app :host "127.0.0.1" :port port)
