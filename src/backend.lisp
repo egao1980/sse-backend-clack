@@ -120,9 +120,12 @@
           (force-output stream))
       (error () (return)))))
 
-(defun %write-event (stream event)
-  (sse-protocol:write-sse-event stream event)
-  (force-output stream)
+(defun %write-event (stream event keepalive)
+  (if keepalive
+      (sse-protocol:write-sse-event-with-keepalive keepalive event)
+      (progn
+        (sse-protocol:write-sse-event stream event)
+        (force-output stream)))
   event)
 
 (defun %make-stream-body (result &key keepalive)
@@ -139,8 +142,7 @@
              (if (functionp result)
                  (funcall result stream)
                  (dolist (ev result)
-                   (%write-event stream ev)
-                   (when ka (sse-protocol:note-sse-activity ka))))
+                   (%write-event stream ev ka)))
              (when (and ka (%should-hold-p stream))
                (%hold-with-keepalive stream ka)))
         (when ka (sse-protocol:stop-sse-keepalive ka))
@@ -175,10 +177,9 @@
                         (push (etypecase body
                                 (string (subseq body start (or end (length body))))
                                 ((vector (unsigned-byte 8))
-                                 (babel:octets-to-string
-                                  body :encoding :utf-8
-                                       :start start
-                                       :end (or end (length body)))))
+                                 (encoding-protocol:decode-utf-8-lenient
+                                  body :start start
+                                  :end (or end (length body)))))
                               chunks))
                       (values))))
          (list status headers (apply #'concatenate 'string (nreverse chunks)))))
