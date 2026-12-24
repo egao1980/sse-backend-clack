@@ -15,7 +15,8 @@
   :depends-on ("sse-backend-clack"
                "http-server-backend-hunchentoot"
                "http-backend-dexador"
-               "rove"
+               (:version "rove" "0.15.1")
+               (:version "rove-fixtures" "0.1.2")
                "usocket")
   :pathname "tests"
   :serial t
